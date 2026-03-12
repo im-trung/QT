@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be My Valentine 💘</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg1: #f7cfd4; --bg2: #f6d9dd; --bg3: #efd0e7;
+      --text: #5b2439; --yes1: #ff4d79; --yes2: #ff6f91;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+    }
+
+    .scene {
+      position: relative;
+      width: 100%; min-height: 100vh;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+
+    /* ── Nhân vật ── */
+    .person {
+      position: absolute; top: 50%;
+      width: min(25vw, 220px); aspect-ratio: 3/4;
+      border-radius: 30px; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.18),
+                  inset 0 0 0 1px rgba(255,255,255,0.35);
+      border: 3px solid rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(6px);
+      transition: left   1.2s cubic-bezier(.22,1,.36,1),
+                  right  1.2s cubic-bezier(.22,1,.36,1),
+                  transform 1.2s cubic-bezier(.22,1,.36,1),
+                  opacity 0.5s ease;
+      z-index: 1;
+    }
+    .person img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .girl { left: 14%; transform: translateY(-50%) rotate(-4deg); }
+    .me   { right: 14%; transform: translateY(-50%) rotate(4deg); }
+
+    .name-tag {
+      position: absolute; left: 50%; bottom: 12px;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.82); color: #d88e9a;
+      padding: 10px 20px; border-radius: 999px;
+      font-size: 14px; font-weight: 600; white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    /* ── Card ── */
+    .card {
+      position: relative; z-index: 5;
+      width: min(92%, 710px); padding: 54px 34px 48px;
+      text-align: center; border-radius: 36px;
+      background: rgba(255,219,228,0.46);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 28px 80px rgba(120,65,84,0.22),
+                  inset 0 0 0 1px rgba(255,255,255,0.35);
+      transition: opacity 0.7s ease, transform 0.7s ease, visibility 0.7s ease;
+    }
+
+    .emoji {
+      font-size: 92px; margin-bottom: 22px; line-height: 1;
+      animation: heartbeat 1.8s infinite;
+    }
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1); }
+      25%     { transform: scale(1.08); }
+      50%     { transform: scale(1); }
+      75%     { transform: scale(1.12); }
+    }
+
+    h1 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(34px,4vw,52px);
+      color: var(--text); margin-bottom: 16px; line-height: 1.2;
+    }
+
+    .sub {
+      font-size: 18px; color: rgba(91,36,57,0.72); margin-bottom: 38px;
+    }
+
+    /* ── Hàng nút ── */
+    .play-area {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 20px;
+    }
+
+    .btn-row {
+      display: flex; flex-direction: row;
+      align-items: center; justify-content: center;
+      gap: 20px; width: 100%;
+    }
+
+    .btn-base {
+      min-width: 160px; padding: 18px 36px;
+      border: none; border-radius: 999px;
+      cursor: pointer; font-size: 22px;
+      font-weight: 700; font-family: inherit;
+      user-select: none; line-height: 1;
+      transition: transform 0.18s ease, box-shadow 0.25s ease;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.12);
+    }
+
+    #yesBtn {
+      background: linear-gradient(135deg, var(--yes1), var(--yes2));
+      color: #fff;
+      box-shadow: 0 16px 34px rgba(255,77,121,0.35);
+    }
+    #yesBtn:hover  { transform: translateY(-3px) scale(1.03); }
+    #yesBtn:active { transform: scale(0.96); }
+
+    /* Placeholder ẩn – giữ chỗ cho No trong layout */
+    #noBtnPlaceholder {
+      min-width: 160px; padding: 18px 36px;
+      font-size: 22px; font-weight: 700;
+      font-family: inherit; line-height: 1;
+      border-radius: 999px;
+      visibility: hidden; pointer-events: none;
+      background: transparent; border: none;
+    }
+
+    .hint {
+      font-size: 16px; color: rgba(91,36,57,0.65); font-style: italic;
+    }
+
+    /* ── No button – fixed, chạy trốn ── */
+    #noBtn {
+      position: fixed;
+      min-width: 160px; padding: 18px 36px;
+      border: none; border-radius: 999px;
+      cursor: pointer; font-size: 22px;
+      font-weight: 700; font-family: inherit;
+      background: rgba(255,255,255,0.9); color: #7d7d7d;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.12);
+      z-index: 100; user-select: none; line-height: 1;
+      /* transition vị trí mượt khi chạy trốn */
+      transition: top 0.15s ease, left 0.15s ease, box-shadow 0.2s ease;
+    }
+    #noBtn:hover { box-shadow: 0 18px 36px rgba(0,0,0,0.18); }
+
+    /* ── Overlay popup ── */
+    .overlay {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; padding: 24px;
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+      /* nền mờ nhẹ */
+      background: rgba(247, 207, 212, 0.35);
+      backdrop-filter: blur(6px);
+    }
+    .overlay.show { opacity: 1; visibility: visible; }
+
+    .overlay-box {
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(20px);
+      border-radius: 32px; padding: 52px 44px;
+      text-align: center; max-width: 440px; width: 100%;
+      box-shadow: 0 32px 80px rgba(120,65,84,0.22),
+                  inset 0 0 0 1px rgba(255,255,255,0.5);
+      transform: scale(0.85);
+      transition: transform 0.4s cubic-bezier(.22,1,.36,1);
+    }
+    .overlay.show .overlay-box { transform: scale(1); }
+
+    .overlay-emoji { font-size: 80px; margin-bottom: 18px; line-height: 1; }
+
+    .overlay-title {
+      font-family: "Playfair Display", serif;
+      font-size: 32px; color: var(--text); margin-bottom: 12px;
+    }
+
+    .overlay-sub {
+      font-size: 16px; color: rgba(91,36,57,0.7); line-height: 1.6;
+    }
+
+    /* ── Burst heart ── */
+    .burst-heart {
+      position: fixed; left: 50%; top: 50%;
+      transform: translate(-50%,-50%) scale(0.2);
+      font-size: 120px; opacity: 0;
+      z-index: 300; pointer-events: none;
+    }
+    .burst-heart.show { animation: burst 0.95s ease forwards; }
+
+    @keyframes burst {
+      0%   { opacity: 0; transform: translate(-50%,-50%) scale(0.2); }
+      30%  { opacity: 1; transform: translate(-50%,-50%) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%,-50%) scale(1.9); }
+    }
+
+    /* ── Love mode ── */
+    .love-mode .card {
+      opacity: 0; transform: scale(0.82);
+      visibility: hidden; pointer-events: none;
+    }
+    .love-mode .girl {
+      left: 50%;
+      transform: translate(-92%,-50%) rotate(-8deg) scale(1.08);
+      z-index: 20;
+    }
+    .love-mode .me {
+      right: 50%;
+      transform: translate(92%,-50%) rotate(8deg) scale(1.08);
+      z-index: 21;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .person { width: min(28vw,180px); }
+      .girl { left: 6%; } .me { right: 6%; }
+      .btn-base, #noBtn, #noBtnPlaceholder {
+        min-width: 130px; font-size: 19px; padding: 14px 24px;
+      }
+    }
+    @media (max-width: 600px) {
+      .person { width: 34vw; min-width: 120px; }
+      .girl { left: 2%; } .me { right: 2%; }
+      .card { padding: 38px 20px 36px; }
+      .emoji { font-size: 72px; } .sub { font-size: 15px; }
+      .btn-base, #noBtn, #noBtnPlaceholder {
+        min-width: 110px; font-size: 17px; padding: 13px 18px;
+      }
+      .btn-row { gap: 12px; }
+      .overlay-box { padding: 38px 24px; }
+      .overlay-title { font-size: 26px; }
+    }
+
+    /* ── Running dog hint ── */
+.hint {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.25);
+}
+
+#dogRunner {
+  position: absolute;
+  font-size: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  animation: dogRun 3s linear infinite;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+@keyframes dogRun {
+  0%   { left: -10%;  transform: translateY(-50%) scaleX(1);  }
+  45%  { left: 90%;   transform: translateY(-50%) scaleX(1);  }
+  50%  { left: 90%;   transform: translateY(-50%) scaleX(-1); }
+  95%  { left: -10%;  transform: translateY(-50%) scaleX(-1); }
+  100% { left: -10%;  transform: translateY(-50%) scaleX(1);  }
+}
+
+  </style>
+</head>
+<body>
+
+<div class="scene" id="scene">
+  <div class="person girl">
+    <img src="figures/me.jpg" alt="Her photo">
+    <div class="name-tag">LT 🤓</div>
+  </div>
+  <div class="person me">
+    <img src="figures/girl.jpg" alt="My photo">
+    <div class="name-tag">QT 👩🏻</div>
+  </div>
+
+  <!-- Card chính -->
+  <div class="card" id="mainCard">
+    <div class="emoji">🐱 ❤️</div>
+    <h1>Will you be my Top 1?</h1>
+    <div class="sub">Dear my wealthy lady</div>
+
+    <div class="play-area">
+      <div class="btn-row">
+        <button id="yesBtn" class="btn-base">Yes 💖</button>
+        <div id="noBtnPlaceholder" class="btn-base">No 🙈</div>
+      </div>
+      <div class="hint" id="hintText">
+        <span id="dogRunner">🐶</span> woof woof...
+        </div>
+    </div>
+  </div>
+
+  <button id="noBtn">No 🙈</button>
+</div>
+
+<div class="overlay" id="overlayYes">
+  <div class="overlay-box">
+    <div class="overlay-emoji">🥇</div>
+    <div class="overlay-title">🙄🙄😶😶</div>
+    <div class="overlay-sub">I think I'm người ít nói</div>
+  </div>
+</div>
+
+<div class="overlay" id="overlayNo">
+  <div class="overlay-box">
+    <div class="overlay-emoji">💪</div>
+    <div class="overlay-title">Hic</div>
+    <div class="overlay-sub">buon qua huhu, di tap gym z</div>
+  </div>
+</div>
+<!-- 💞 -->
+<div class="burst-heart" id="burstHeart">🥇</div>
+
+<script>
+  const FORMSPREE_ID     = "YOUR_FORMSPREE_ID"; 
+  const MAX_ESCAPES      = 8;    // sau bao nhiêu lần chạy trốn thì No bấm được
+  const TRIGGER_DISTANCE = 110;  // px – khoảng cách kích hoạt chạy trốn
+  const PAD              = 14;   // padding cách mép màn hình
+
+  const noBtn        = document.getElementById("noBtn");
+  const yesBtn       = document.getElementById("yesBtn");
+  const placeholder  = document.getElementById("noBtnPlaceholder");
+  const scene        = document.getElementById("scene");
+  const burstHeart   = document.getElementById("burstHeart");
+  const overlayYes   = document.getElementById("overlayYes");
+  const overlayNo    = document.getElementById("overlayNo");
+  const mainCard     = document.getElementById("mainCard");
+
+  let locked      = false;
+  let isMoving    = false;
+  let escapeCount = 0;
+  let noUnlocked  = false;
+
+  async function sendResult(answer) {
+    if (FORMSPREE_ID === "YOUR_FORMSPREE_ID") return; // chưa cấu hình thì bỏ qua
+
+    const timestamp = new Date().toLocaleString("vi-VN", {
+      timeZone: "Asia/Ho_Chi_Minh"
+    });
+
+    try {
+      await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+        method : "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept"      : "application/json"
+        },
+        body: JSON.stringify({
+          answer,
+          no_escaped_times : escapeCount,
+          timestamp,
+          _subject         : `💘 Valentine Answer: ${answer}`,
+        }),
+      });
+    } catch (err) {
+      console.warn("Formspree error:", err);
+    }
+  }
+
+  function snapToPlaceholder() {
+    const r = placeholder.getBoundingClientRect();
+    noBtn.style.width  = `${r.width}px`;
+    noBtn.style.height = `${r.height}px`;
+    noBtn.style.left   = `${r.left}px`;
+    noBtn.style.top    = `${r.top}px`;
+  }
+
+// 
+
+function runAway() {
+    escapeCount++;
+
+    if (escapeCount >= MAX_ESCAPES) {
+    noUnlocked = true;
+    return;
+    }
+
+    const btnW  = noBtn.offsetWidth  || 160;
+    const btnH  = noBtn.offsetHeight || 56;
+    const vw    = window.innerWidth;
+    const vh    = window.innerHeight;
+    const pRect = placeholder.getBoundingClientRect();
+
+    let newLeft, newTop, tries = 0;
+    do {
+    newLeft = Math.random() * (vw - btnW - PAD * 2) + PAD;
+    newTop  = Math.random() * (vh - btnH - PAD * 2) + PAD;
+    tries++;
+    const overlap =
+        newLeft < pRect.right  + 40 &&
+        newLeft + btnW > pRect.left  - 40 &&
+        newTop  < pRect.bottom + 40 &&
+        newTop  + btnH > pRect.top   - 40;
+    if (!overlap || tries > 25) break;
+    } while (true);
+
+    noBtn.style.left = `${newLeft}px`;
+    noBtn.style.top  = `${newTop}px`;
+}
+
+  function isTooClose(cx, cy) {
+    if (noUnlocked) return false; 
+    const r  = noBtn.getBoundingClientRect();
+    const nx = Math.max(r.left, Math.min(cx, r.right));
+    const ny = Math.max(r.top,  Math.min(cy, r.bottom));
+    return Math.hypot(cx - nx, cy - ny) < TRIGGER_DISTANCE;
+  }
+
+  function showResult(answer) {
+    locked = true;
+    noBtn.style.display = "none";
+    sendResult(answer);
+
+    if (answer === "Yes 💖") {
+      scene.classList.add("love-mode");
+      burstHeart.classList.add("show");
+      setTimeout(() => {
+        mainCard.style.display = "none";
+        overlayYes.classList.add("show");
+      }, 700);
+    } else {
+      mainCard.style.display = "none";
+      overlayNo.classList.add("show");
+    }
+  }
+
+  function init() { snapToPlaceholder(); }
+  if (document.readyState === "complete") init();
+  else window.addEventListener("load", init);
+
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!locked) snapToPlaceholder();
+    }, 100);
+  });
+
+  document.addEventListener("mousemove", (e) => {
+    if (locked || isMoving) return;
+    if (isTooClose(e.clientX, e.clientY)) {
+      isMoving = true;
+      runAway();
+      setTimeout(() => { isMoving = false; }, 200);
+    }
+  });
+
+  noBtn.addEventListener("mouseenter", () => {
+    if (locked) return;
+    if (!noUnlocked) runAway();
+  });
+
+  noBtn.addEventListener("touchstart", (e) => {
+    if (locked) return;
+    if (!noUnlocked) {
+      e.preventDefault();
+      runAway();
+    }
+  }, { passive: false });
+
+  noBtn.addEventListener("click", (e) => {
+    if (locked) return;
+    if (!noUnlocked) {
+      e.preventDefault();
+      runAway();
+      return;
+    }
+    showResult("No 💔");
+  });
+
+  yesBtn.addEventListener("click", () => {
+    if (locked) return;
+    showResult("Yes 💖");
+  });
+</script>
+</body>
+</html>
